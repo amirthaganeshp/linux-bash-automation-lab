@@ -1,0 +1,6 @@
+# Example cron schedule with flock to prevent overlapping runs:
+# Rotate logs nightly at 02:15 UTC
+15 2 * * * /usr/bin/flock -n /tmp/rotate_logs.lock /usr/local/bin/rotate_logs.sh --file /var/log/app/app.log --max-bytes 10485760 --keep 7 >> /var/log/app/rotation.log 2>&1
+
+# Run health watchdog every 5 minutes
+*/5 * * * * /usr/local/bin/health_watchdog.sh --path /var/log/app --disk-max 85 >> /var/log/app/watchdog.jsonl 2>&1

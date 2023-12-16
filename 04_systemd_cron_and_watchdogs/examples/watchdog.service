@@ -1,0 +1,13 @@
+[Unit]
+Description=App Health Watchdog Check
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=appuser
+Group=appuser
+ExecStart=/usr/local/bin/health_watchdog.sh --path /var/lib/app --disk-max 85 --require-file /run/app/ready.pid
+StandardOutput=journal
+StandardError=journal
+ProtectSystem=strict
+NoNewPrivileges=true
