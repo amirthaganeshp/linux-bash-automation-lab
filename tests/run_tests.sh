@@ -30,6 +30,10 @@ assert_contains() {
   fi
 }
 
+# 0. basics_walkthrough.sh
+bw_out="$(bash "$ROOT_DIR/00_linux_commands_basics/basics_walkthrough.sh")"
+assert_eq "total=4 warnings=1 errors=1 last_date=2024-01-02" "$bw_out" "basics_walkthrough summarizes log lines"
+
 # 1. vars_quoting_arrays.sh
 vars_out="$(bash "$ROOT_DIR/01_shell_basics_and_quoting/vars_quoting_arrays.sh" --env prod --prefix /srv/logs/)"
 assert_contains "$vars_out" "env=prod retention_days=30 log_root=/srv/logs service_count=3" "vars_quoting_arrays associative lookup & normalization"
