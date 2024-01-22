@@ -1,0 +1,4 @@
+web-01 frontend
+api-01 backend
+worker-01 async
+db-01 postgres

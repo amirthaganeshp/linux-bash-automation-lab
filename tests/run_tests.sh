@@ -30,9 +30,11 @@ assert_contains() {
   fi
 }
 
-# 0. basics_walkthrough.sh
+# 0. basics_walkthrough.sh & script_template.sh
 bw_out="$(bash "$ROOT_DIR/00_linux_commands_basics/basics_walkthrough.sh")"
-assert_eq "total=4 warnings=1 errors=1 last_date=2024-01-02" "$bw_out" "basics_walkthrough summarizes log lines"
+assert_contains "$bw_out" "summary servers=4 ok=3 warn=1 failed=0" "basics_walkthrough loops, functions, and case on demo_data"
+tmpl_out="$(bash "$ROOT_DIR/00_linux_commands_basics/script_template.sh" --env prod --dry-run)"
+assert_contains "$tmpl_out" "env=prod dry_run=1" "script_template parses args and logs cleanly"
 
 # 1. vars_quoting_arrays.sh
 vars_out="$(bash "$ROOT_DIR/01_shell_basics_and_quoting/vars_quoting_arrays.sh" --env prod --prefix /srv/logs/)"

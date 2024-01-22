@@ -1,46 +1,93 @@
-# Linux & Bash Automation Commands Basics
+# 00 · Bash Scripting Anatomy, Loops, Functions & Template
 
-Quick-reference guide to core Linux administration, Bash scripting primitives, `systemd`/`journalctl`, and scheduling commands.
+Start here before `01_shell_basics_and_quoting`. This guide lays out the anatomy of a Bash script, walks through variables, `if/elif/else`, `for` and `while` loops, `case` statements, and functions, and provides dummy input files (`demo_data/`) plus a copy-ready `script_template.sh`.
 
-## 1. Everyday Linux Shell Commands
+---
 
-| Command | Example | Purpose |
-|---|---|---|
-| `pwd` / `ls` | `ls -lah /var/log` | Show working directory and detailed file listing |
-| `mkdir` / `cp` / `mv` | `mkdir -p /opt/app && cp -a src/. /opt/app/` | Create nested dirs and copy preserving perms |
-| `chmod` / `chown` | `chmod 0750 job.sh && chown app:app job.sh` | Set executable permissions and ownership |
-| `umask` | `umask 0027` | Set default permission mask for newly created files |
-| `find` | `find /var/log -type f -name '*.gz' -mtime +30 -delete` | Find and clean old files |
-| `grep` | `grep -rnE 'FATAL\|ERROR' /var/log/app/` | Search recursively with extended regex |
-| `head` / `tail` | `tail -n 100 -F /var/log/app/app.log` | Inspect and follow live logs across rotations |
-| `df` / `du` | `df -h && du -sh /var/log/* \| sort -h` | Inspect disk capacity and folder sizes |
+## 1. Anatomy of a Bash Script
 
-## 2. Bash Scripting Essentials
+```text
+my_automation.sh
+├── #!/usr/bin/env bash            # 1. Shebang (portable Bash lookup via PATH)
+├── set -euo pipefail              # 2. Strict mode (exit on error, unset var, pipe fail)
+│
+├── DEFAULT_ENV="dev"              # 3. Defaults & constants
+├── work_dir="$(mktemp -d)"        # 4. Safe temp dir + cleanup trap
+├── trap 'rm -rf "$work_dir"' EXIT
+│
+├── usage() { ... }                # 5. Helper functions (defined before calling)
+├── process_file() { local f="$1"; ... }
+│
+├── main() {                       # 6. Main orchestration (parse flags -> loop -> call helpers)
+│       ...
+│   }
+└── main "$@"                      # 7. Entrypoint passing all CLI args
+```
 
-| Construct | Example | Purpose |
-|---|---|---|
-| Strict mode | `set -euo pipefail` | Exit on error, unset variable, or failed pipe stage |
-| Default value | `ENV="${APP_ENV:-dev}"` | Fallback when variable is unset or empty |
-| Indexed array | `items=("a b" "c"); printf '%s\n' "${items[@]}"` | Iterate items safely without word-splitting |
-| Associative array | `declare -A map=([dev]=7 [prod]=30)` | Key-value lookup table (Bash 4+) |
-| Exit trap | `trap 'rm -rf "$tmp"' EXIT` | Guarantee temp cleanup on normal exit or failure |
-| Here-doc | `cat <<'EOF' > conf` | Write multi-line literal blocks (`'EOF'` skips expansion) |
-| Process substitution | `while read -r line; do ...; done < <(cmd)` | Read command output without subshell variable loss |
+---
 
-## 3. Users, Services (`systemd`) & Scheduling (`cron`)
+## 2. Core Scripting Building Blocks
 
-| Command | Example | Purpose |
-|---|---|---|
-| `id` / `whoami` / `groups` | `id appuser` | Inspect current user, UID/GID, and groups |
-| `useradd` / `usermod` | `sudo useradd --system --no-create-home appuser` | Create non-login service account |
-| `systemctl` | `sudo systemctl enable --now watchdog.timer` | Enable & start a unit or timer immediately |
-| `systemctl list-timers` | `systemctl list-timers --all` | Check next/last trigger times for active timers |
-| `journalctl` | `journalctl -u watchdog.service -n 50 --no-pager` | Inspect `systemd` service logs |
-| `crontab` | `crontab -l` / `crontab -e` | List or edit user cron schedule |
-| `flock` | `flock -n /tmp/job.lock /usr/local/bin/job.sh` | Prevent overlapping cron executions |
+### Conditionals (`if / elif / else` and `case`)
+```bash
+if [[ "$status" == "ok" && "$count" -gt 0 ]]; then
+  echo "healthy"
+elif [[ "$status" == "warn" ]]; then
+  echo "check logs"
+else
+  echo "failed" >&2
+fi
 
-## Runnable Walkthrough
+case "$env_name" in
+  dev|staging) retention=7 ;;
+  prod)        retention=30 ;;
+  *)           echo "Unknown env: $env_name" >&2; exit 2 ;;
+esac
+```
+
+### Loops (`for` and `while`)
+```bash
+# 1. Loop over a list / array (always quote "${items[@]}")
+services=("api" "worker" "scheduler")
+for svc in "${services[@]}"; do
+  printf 'checking %s\n' "$svc"
+done
+
+# 2. C-style numeric for-loop
+for (( i = 1; i <= 3; i++ )); do
+  printf 'attempt %d\n' "$i"
+done
+
+# 3. Read a file safely line-by-line with while
+while IFS= read -r line; do
+  printf 'row=%s\n' "$line"
+done < demo_data/servers.txt
+```
+
+### Functions (Local Variables & Return Status)
+```bash
+# Always declare function variables with `local` to avoid polluting global scope.
+is_healthy_code() {
+  local code="$1"
+  if (( code >= 200 && code < 300 )); then
+    return 0
+  fi
+  return 1
+}
+```
+
+---
+
+## 3. Dummy Data, Demo Walkthrough & Script Template
+
+Sample files live in [demo_data/](demo_data):
+- [demo_data/servers.txt](demo_data/servers.txt) — hostnames & roles
+- [demo_data/jobs.csv](demo_data/jobs.csv) — sample batch jobs with status codes
+
+Run the demo script to see `for` loops, `while read`, `if/elif/else`, `case`, and functions execute on those files:
 
 ```bash
 bash 00_linux_commands_basics/basics_walkthrough.sh
 ```
+
+Copy [script_template.sh](script_template.sh) when starting any new Bash automation script.
