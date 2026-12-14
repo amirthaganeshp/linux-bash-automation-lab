@@ -30,6 +30,38 @@ function renderCli() {
 }
 ['optV', 'optD', 'optEnv', 'cronSel'].forEach((id) => document.getElementById(id).addEventListener('change', renderCli));
 
+const BASH_CMDS = [
+  { fam: 'Linux', cmd: 'pwd && ls -lhA && cd -', use: 'Navigate dirs & inspect hidden files + sizes' },
+  { fam: 'Linux', cmd: 'mkdir -p && cp -a && mv && rm -rf', use: 'Core file & directory management commands' },
+  { fam: 'Linux', cmd: 'grep -rnE "ERR" /var/log && find . -name "*.sh"', use: 'Search text inside files or locate scripts recursively' },
+  { fam: 'Linux', cmd: 'chmod 0750 script.sh && chown user:grp file', use: 'Set executable bits & ownership safely' },
+  { fam: 'Linux', cmd: 'ps aux | ss -tulpn | df -h | free -m', use: 'Check running processes, ports, disk & memory' },
+  { fam: 'Linux', cmd: 'tar -czf archive.tar.gz dir/ && gzip app.log', use: 'Bundle and compress backups & logs' },
+  { fam: 'Bash', cmd: '#!/usr/bin/env bash && set -euo pipefail', use: 'Strict mode: fail immediately on errors, unset vars & pipe fails' },
+  { fam: 'Bash', cmd: 'trap cleanup EXIT INT TERM', use: 'Guarantee temp dirs/locks clean up even on crash' },
+  { fam: 'Bash', cmd: 'for f in "${files[@]}"; do ...; done', use: 'Iterate arrays safely without word splitting on spaces' },
+  { fam: 'Bash', cmd: 'while IFS= read -r line; do ...; done < f', use: 'Read files line by line without stripping backslashes' },
+  { fam: 'Bash', cmd: 'if [[ -f "$cfg" ]]; then ...; fi', use: 'Safe Bash test conditionals with double brackets' },
+  { fam: 'Bash', cmd: 'getopts ":e:vd" opt', use: 'POSIX CLI flag & argument option parser' },
+  { fam: 'Bash', cmd: 'local msg="$1"', use: 'Scope helper function variables strictly inside functions' },
+  { fam: 'Bash', cmd: '${VAR:-default} / ${VAR:?err}', use: 'Parameter expansion for safe defaults & required checks' },
+  { fam: 'Automation', cmd: 'systemctl status watchdog.timer', use: 'Check systemd unit / timer scheduling health' },
+  { fam: 'Automation', cmd: 'journalctl -u watchdog -n 50 -f', use: 'Tail structured systemd service logs live' },
+  { fam: 'Automation', cmd: 'crontab -e && crontab -l', use: 'Edit or list scheduled user cron jobs' },
+  { fam: 'Automation', cmd: 'flock -n /tmp/job.lock ./run.sh', use: 'Prevent overlapping cron executions atomically' },
+];
+let bFam = 'All';
+document.getElementById('bashCmdTabs').innerHTML = ['All', 'Linux', 'Bash', 'Automation'].map((f) => `<button type="button" class="seg-btn ${f==='All'?'active':''}" data-f="${f}">${f}</button>`).join('');
+document.getElementById('bashCmdTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { bFam = b.dataset.f; renderBashCmds(); }));
+document.getElementById('bashSearch').addEventListener('input', renderBashCmds);
+function renderBashCmds() {
+  document.getElementById('bashCmdTabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.f === bFam));
+  const q = document.getElementById('bashSearch').value.trim().toLowerCase();
+  const list = BASH_CMDS.filter((c) => (bFam === 'All' || c.fam === bFam) && (!q || c.cmd.toLowerCase().includes(q) || c.use.toLowerCase().includes(q)));
+  document.getElementById('bashCmdGrid').innerHTML = list.map((c) => `<div class="card"><strong>${c.fam}</strong><code>${c.cmd}</code><span>${c.use}</span></div>`).join('');
+}
+
+const REPO = 'https://github.com/amirthaganeshp/linux-bash-automation-lab/tree/main';
 const MODS = [
   ['00_linux_commands_basics', 'Core Linux cmds, strict-mode walkthrough & script_template.sh'],
   ['01_shell_basics_and_quoting', 'vars_quoting_arrays.sh & getopts_template.sh'],
@@ -37,7 +69,8 @@ const MODS = [
   ['03_pipelines_and_log_rotation', 'rotate_logs.sh (gzip retention) & env_template_render.sh'],
   ['04_systemd_cron_and_watchdogs', 'health_watchdog.sh, watchdog.service & watchdog.timer'],
 ];
-document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<div class="card"><strong>${m}</strong><span>${d}</span></div>`).join('');
+document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<a class="card" href="${REPO}/${m}" target="_blank" rel="noopener"><strong>${m} ↗</strong><span>${d}</span></a>`).join('');
 
+renderBashCmds();
 renderQuote();
 renderCli();
