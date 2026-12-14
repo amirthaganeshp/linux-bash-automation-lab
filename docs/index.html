@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux Bash &amp; Automation Lab | Visual Playground</title>
+  <meta name="description" content="Interactive visual explorer for strict Bash mode (set -euo pipefail), quoting vs arrays, getopts CLI parsing, log rotation, and systemd/cron watchdogs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">Linux Bash Automation Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/linux-bash-automation-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Strict Bash · Quoting · Getopts · Cron &amp; Systemd</p>
+      <h1>Linux Bash &amp; Automation Visually Explained</h1>
+      <p class="lead">
+        Interactive guide to strict-mode Bash templates (<code>set -euo pipefail</code>), safe quoting on filenames with spaces, <code>getopts</code> CLI flags, and log rotation + cron schedules.
+      </p>
+    </section>
+
+    <section class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1. Quoting &amp; Arrays Simulator (Why Quotes Matter)</h2>
+          <p>See how unquoted, single-quoted, and double-quoted expansions handle spaces inside <code>file="my report.csv"</code>.</p>
+        </div>
+        <div id="quoteTabs" class="seg-buttons"></div>
+        <div id="quoteOut" class="term"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2. <code>getopts</code> CLI Builder &amp; Cron Decoder</h2>
+          <p>Toggle flags matching <code>01_shell_basics_and_quoting/getopts_template.sh</code> and test a cron cadence.</p>
+        </div>
+        <div class="inline-controls">
+          <label><input id="optV" type="checkbox" checked> <code>-v</code> (verbose)</label>
+          <label><input id="optD" type="checkbox"> <code>-d</code> (dry-run)</label>
+          <select id="optEnv"><option value="dev">-e dev</option><option value="prod" selected>-e prod</option></select>
+          <select id="cronSel"><option value="*/5 * * * *">*/5 * * * *</option><option value="0 2 * * *">0 2 * * *</option><option value="0 0 * * 0">0 0 * * 0</option></select>
+        </div>
+        <div id="cliOut" class="term"></div>
+      </div>
+    </section>
+
+    <section class="section panel">
+      <div class="sec-head">
+        <h2>3. Automation Modules (Tested w/ <code>shellcheck</code>)</h2>
+      </div>
+      <div id="modGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/linux-bash-automation-lab" target="_blank" rel="noopener">linux-bash-automation-lab</a> · Amirtha Ganesh Pugazhendhi</span>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

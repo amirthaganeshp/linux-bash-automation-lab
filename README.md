@@ -2,6 +2,8 @@
 
 Hands-on Linux fundamentals, strict Bash scripting patterns, log-rotation & config-rendering pipelines, and `systemd`/`cron` automation workflows—tested with `shellcheck` and an automated Bash test suite.
 
+**Live Interactive Visual Lab:** https://amirthaganeshp.github.io/linux-bash-automation-lab/
+
 ## Modules
 
 | Module | Files | Focus |
