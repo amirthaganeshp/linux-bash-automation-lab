@@ -1,6 +1,6 @@
 # 00 · Bash Scripting Anatomy, Loops, Functions & Template
 
-Start here before `01_shell_basics_and_quoting`. This guide lays out the anatomy of a Bash script, walks through variables, `if/elif/else`, `for` and `while` loops, `case` statements, and functions, and provides dummy input files (`demo_data/`) plus a copy-ready `script_template.sh`.
+Start here before `01_shell_basics_and_quoting`. Read **[01_automation_core_principles.md](01_automation_core_principles.md)** for the **9 Core Principles of Linux Automation** (Idempotency, Streams, Exit Codes, Isolation, Triggers, Declarative vs Imperative, `trap` Signals, Least Privilege & Observability), then learn Bash anatomy, variables, loops, `case`, functions, `demo_data/`, and `script_template.sh`.
 
 ---
 

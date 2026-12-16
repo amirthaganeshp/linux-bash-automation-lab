@@ -63,11 +63,12 @@ function renderBashCmds() {
 
 const REPO = 'https://github.com/amirthaganeshp/linux-bash-automation-lab/tree/main';
 const MODS = [
-  ['00_linux_commands_basics', 'Core Linux cmds, strict-mode walkthrough & script_template.sh'],
+  ['00_linux_commands_basics', '9 Automation Principles + Bash anatomy walkthrough & template'],
   ['01_shell_basics_and_quoting', 'vars_quoting_arrays.sh & getopts_template.sh'],
   ['02_users_permissions_and_files', 'acl_umask_lab.sh + safe find -print0 batching'],
   ['03_pipelines_and_log_rotation', 'rotate_logs.sh (gzip retention) & env_template_render.sh'],
   ['04_systemd_cron_and_watchdogs', 'health_watchdog.sh, watchdog.service & watchdog.timer'],
+  ['05_daily_automation_playbooks', '10 daily use cases: workspace, dotfiles, downloads, ffmpeg, exif, udev, alerts'],
 ];
 document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<a class="card" href="${REPO}/${m}" target="_blank" rel="noopener"><strong>${m} ↗</strong><span>${d}</span></a>`).join('');
 
